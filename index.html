@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard Absensi — Sekolah</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --primary:#2563eb;
+      --accent:#06b6d4;
+      --success:#10b981;
+      --danger:#ef4444;
+      --glass: rgba(255,255,255,0.7);
+      --radius:12px;
+      --shadow: 0 6px 18px rgba(20,25,40,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #f6f8fb 0%, var(--bg) 100%);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:24px;
+    }
+
+    /* Layout */
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+    }
+
+    header.appbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:20px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:48px;
+      height:48px;
+      background:linear-gradient(135deg,var(--primary),#7c3aed);
+      border-radius:10px;
+      color:white;
+      display:grid;
+      place-items:center;
+      font-weight:700;
+      box-shadow: var(--shadow);
+    }
+    .brand h1{margin:0;font-size:1rem}
+    .brand p{margin:0;font-size:0.86rem;color:var(--muted)}
+
+    .controls{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .date-picker, .search {
+      background:var(--card);
+      border-radius:10px;
+      padding:8px 12px;
+      box-shadow: var(--shadow);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .date-picker input, .search input{
+      border:0;
+      outline:none;
+      font-size:0.95rem;
+      background:transparent;
+    }
+    .btn{
+      background:var(--primary);
+      color:white;
+      border:0;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.18);
+    }
+    .btn.ghost{
+      background:transparent;
+      color:var(--primary);
+      border:1px solid rgba(37,99,235,0.12);
+      box-shadow:none;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:20px;
+    }
+
+    /* Sidebar */
+    aside.sidebar{
+      background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.6));
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow: var(--shadow);
+      min-height:420px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .profile{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .avatar{
+      width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#f97316,#f43f5e);color:white;display:grid;place-items:center;font-weight:700;
+    }
+    .profile h3{margin:0;font-size:1.05rem}
+    .profile p{margin:0;color:var(--muted);font-size:0.88rem}
+
+    .summary{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .kpi .left{display:flex;gap:12px;align-items:center}
+    .badge{
+      width:48px;height:48px;border-radius:10px;display:grid;place-items:center;color:white;font-weight:700;
+    }
+    .badge.present{background:linear-gradient(90deg,var(--success),#059669)}
+    .badge.absent{background:linear-gradient(90deg,var(--danger),#ef4444)}
+    .badge.late{background:linear-gradient(90deg,#f59e0b,#f97316)}
+
+    .kpi h4{margin:0;font-size:1.05rem}
+    .kpi p{margin:0;color:var(--muted);font-size:0.85rem}
+
+    nav.menu{
+      display:flex;
+      gap:6px;
+      flex-direction:column;
+    }
+    nav.menu a{
+      text-decoration:none;
+      color:var(--muted);
+      padding:8px;
+      border-radius:8px;
+      font-weight:600;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    nav.menu a.active{background:rgba(37,99,235,0.08); color:var(--primary)}
+
+    /* Main content */
+    main.content{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .controls-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .card.full{
+      padding:16px;
+    }
+    .table-wrap{overflow:auto}
+    table.attendance{
+      width:100%;
+      border-collapse:collapse;
+      font-size:0.95rem;
+    }
+    table.attendance thead th{
+      text-align:left;
+      padding:12px 8px;
+      color:var(--muted);
+      font-weight:600;
+      border-bottom:1px solid #eef2f7;
+    }
+    table.attendance tbody td{
+      padding:12px 8px;
+      border-bottom:1px solid #f1f5f9;
+      vertical-align:middle;
+    }
+    .status-dot{
+      display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;
+    }
+    select.status{
+      padding:6px 8px;border-radius:8px;border:1px solid #e6edf7;background:transparent;
+    }
+
+    .actions{
+      margin-left:auto;display:flex;gap:8px;
+    }
+
+    /* Responsive */
+    @media (max-width:980px){
+      .layout{grid-template-columns:1fr; }
+      aside.sidebar{order:2}
+      main.content{order:1}
+      .controls{flex-direction:column;align-items:stretch}
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .flex{display:flex;align-items:center}
+    .space{height:8px}
+    .small{font-size:0.86rem;color:var(--muted)}
+    .center{text-align:center}
+    footer.note{font-size:0.86rem;color:var(--muted);text-align:center;padding-top:8px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="appbar">
+      <div class="brand">
+        <div class="logo">AB</div>
+        <div>
+          <h1>Absensi Sekolah</h1>
+          <p>Dashboard kehadiran harian</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="date-picker card">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:.7"><path d="M7 11h5" stroke="#374151" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8h18M16 3v2M8 3v2M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" stroke="#374151" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input id="date" type="date" />
+        </div>
+
+        <div class="search card" style="min-width:220px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.6"><path d="M21 21l-4.35-4.35" stroke="#374151" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#374151" stroke-width="1.6"/></svg>
+          <input id="search" placeholder="Cari nama / NIS ..." />
+        </div>
+
+        <div class="actions">
+          <button class="btn ghost" id="exportBtn" title="Export CSV">Export CSV</button>
+          <button class="btn" id="saveAllBtn">Simpan Semua</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="profile">
+          <div class="avatar">AD</div>
+          <div>
+            <h3>Admin Sekolah</h3>
+            <p class="small">Kepala Tata Usaha</p>
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="card kpi">
+            <div class="left">
+              <div class="badge present">H</div>
+              <div>
+                <h4 id="countPresent">0</h4>
+                <p class="small">Hadir</p>
+              </div>
+            </div>
+            <div class="small muted">Diperbarui otomatis</div>
+          </div>
+
+          <div class="card kpi">
+            <div class="left">
+              <div class="badge absent">A</div>
+              <div>
+                <h4 id="countAbsent">0</h4>
+                <p class="small">Tidak Hadir</p>
+              </div>
+            </div>
+            <div class="small muted">&nbsp;</div>
+          </div>
+
+          <div class="card kpi">
+            <div class="left">
+              <div class="badge late">T</div>
+              <div>
+                <h4 id="countLate">0</h4>
+                <p class="small">Terlambat</p>
+              </div>
+            </div>
+            <div class="small muted">&nbsp;</div>
+          </div>
+        </div>
+
+        <nav class="menu card">
+          <a class="active">Dashboard</a>
+          <a>Marking</a>
+          <a>Report</a>
+          <a>Pengaturan</a>
+        </nav>
+
+        <div class="card small">
+          <strong>Tips</strong>
+          <p class="small muted" style="margin-top:8px">Gunakan fitur "Simpan Semua" setelah menandai semua siswa. Gunakan export untuk backup harian.</p>
+        </div>
+
+        <footer class="note">© <span id="year"></span> Sekolah</footer>
+      </aside>
+
+      <main class="content">
+        <div class="card full">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div>
+              <h3 style="margin:0">Daftar Siswa</h3>
+              <p class="small muted" style="margin:2px 0 0">Tandai kehadiran untuk tanggal <span id="displayDate"></span></p>
+            </div>
+
+            <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+              <label class="small muted" for="filterClass">Filter Kelas</label>
+              <select id="filterClass" class="small" style="padding:8px;border-radius:8px;border:1px solid #e6edf7">
+                <option value="">Semua</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space"></div>
+
+          <div class="table-wrap">
+            <table class="attendance" aria-label="Tabel Absensi">
+              <thead>
+                <tr>
+                  <th style="width:40px">#</th>
+                  <th style="width:110px">NIS</th>
+                  <th>Nama</th>
+                  <th style="width:140px">Kelas</th>
+                  <th style="width:180px">Status</th>
+                  <th style="width:160px">Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <!-- rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card full">
+          <h4 style="margin:0 0 8px">Ringkasan Cepat</h4>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+              <div class="card" style="display:flex;align-items:center;gap:12px">
+                <div style="flex:1">
+                  <h5 style="margin:0">Hadir</h5>
+                  <p class="small muted" style="margin:4px 0 0">Jumlah siswa yang hadir hari ini</p>
+                </div>
+                <div style="font-size:1.6rem;font-weight:700;color:var(--success)" id="quickPresent">0</div>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:220px">
+              <div class="card" style="display:flex;align-items:center;gap:12px">
+                <div style="flex:1">
+                  <h5 style="margin:0">Tidak Hadir</h5>
+                  <p class="small muted" style="margin:4px 0 0">Siswa yang absen</p>
+                </div>
+                <div style="font-size:1.6rem;font-weight:700;color:var(--danger)" id="quickAbsent">0</div>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:220px">
+              <div class="card" style="display:flex;align-items:center;gap:12px">
+                <div style="flex:1">
+                  <h5 style="margin:0">Terlambat</h5>
+                  <p class="small muted" style="margin:4px 0 0">Siswa yang datang terlambat</p>
+                </div>
+                <div style="font-size:1.6rem;font-weight:700;color:#f59e0b" id="quickLate">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Demo data (replace with server-provided data in production)
+    const demoStudents = [
+      {id:1, student_number:'1001', name:'Agus Santoso', class:'10A'},
+      {id:2, student_number:'1002', name:'Budi Kurnia', class:'10A'},
+      {id:3, student_number:'1003', name:'Citra Dewi', class:'10B'},
+      {id:4, student_number:'1004', name:'Dewi Putri', class:'10B'},
+      {id:5, student_number:'1005', name:'Eko Prabowo', class:'11A'},
+      {id:6, student_number:'1006', name:'Fajar H', class:'11A'},
+      {id:7, student_number:'1007', name:'Gita Lestari', class:'11B'},
+      {id:8, student_number:'1008', name:'Hendra', class:'12A'},
+      {id:9, student_number:'1009', name:'Indra Wijaya', class:'12B'},
+      {id:10, student_number:'1010', name:'Joko Susilo', class:'12B'}
+    ];
+
+    // Utilities
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    const dateInput = $('#date');
+    const displayDate = $('#displayDate');
+    const tableBody = $('#tableBody');
+    const searchInput = $('#search');
+    const filterClass = $('#filterClass');
+
+    const counts = {
+      present: document.getElementById('countPresent'),
+      absent: document.getElementById('countAbsent'),
+      late: document.getElementById('countLate'),
+      quickPresent: document.getElementById('quickPresent'),
+      quickAbsent: document.getElementById('quickAbsent'),
+      quickLate: document.getElementById('quickLate')
+    };
+
+    const STORAGE_KEY = 'attendance_records_v1'; // persist in localStorage for demo
+
+    // initialize
+    function init(){
+      // set date to today
+      const today = new Date().toISOString().slice(0,10);
+      dateInput.value = today;
+      displayDate.textContent = formatDateReadable(today);
+      $('#year').textContent = new Date().getFullYear();
+
+      // populate class filter
+      const classes = Array.from(new Set(demoStudents.map(s => s.class))).sort();
+      classes.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        filterClass.appendChild(opt);
+      });
+
+      // load current date attendance
+      renderTable();
+      attachEvents();
+      updateCounts();
+    }
+
+    function formatDateReadable(iso){
+      const d = new Date(iso);
+      return d.toLocaleDateString('id-ID', {weekday:'short', day:'2-digit', month:'short', year:'numeric'});
+    }
+
+    // Storage helpers
+    function loadRecords(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      }catch(e){ return {}; }
+    }
+    function saveRecords(obj){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    }
+
+    function getRecordForDate(date){
+      const all = loadRecords();
+      return all[date] || {}; // { studentId: {status, note, updatedAt} }
+    }
+
+    function setRecordForDate(date, obj){
+      const all = loadRecords();
+      all[date] = obj;
+      saveRecords(all);
+    }
+
+    // render table with students and status values
+    function renderTable(){
+      const q = searchInput.value.trim().toLowerCase();
+      const clsFilter = filterClass.value;
+      const date = dateInput.value;
+      const records = getRecordForDate(date);
+
+      tableBody.innerHTML = '';
+      let idx = 0;
+      const filtered = demoStudents.filter(s => {
+        if (clsFilter && s.class !== clsFilter) return false;
+        if (q && !(s.name.toLowerCase().includes(q) || s.student_number.includes(q))) return false;
+        return true;
+      });
+
+      filtered.forEach(s => {
+        idx++;
+        const rec = records[s.id] || {};
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx}</td>
+          <td>${s.student_number}</td>
+          <td>${s.name}</td>
+          <td>${s.class}</td>
+          <td>
+            <select class="status" data-id="${s.id}">
+              <option value="">--</option>
+              <option value="present" ${rec.status==='present' ? 'selected' : ''}>Hadir</option>
+              <option value="absent" ${rec.status==='absent' ? 'selected' : ''}>Tidak Hadir</option>
+              <option value="late" ${rec.status==='late' ? 'selected' : ''}>Terlambat</option>
+            </select>
+          </td>
+          <td><input class="note" data-id="${s.id}" placeholder="Catatan" value="${rec.note ? escapeHtml(rec.note) : ''}" style="width:100%;padding:6px;border-radius:8px;border:1px solid #eef4fb"/></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      // attach change listeners
+      $$('.status').forEach(el => el.addEventListener('change', onStatusChange));
+      $$('.note').forEach(el => el.addEventListener('input', onNoteChange));
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    function onStatusChange(e){
+      const id = e.target.dataset.id;
+      const status = e.target.value;
+      const date = dateInput.value;
+      const records = getRecordForDate(date);
+      if (!status){
+        // remove record if exists and no note
+        if (records[id] && !records[id].note){
+          delete records[id];
+        } else if (records[id]){
+          delete records[id].status;
+        }
+      } else {
+        records[id] = records[id] || {};
+        records[id].status = status;
+        records[id].updatedAt = new Date().toISOString();
+      }
+      setRecordForDate(date, records);
+      updateCounts();
+    }
+
+    function onNoteChange(e){
+      const id = e.target.dataset.id;
+      const note = e.target.value;
+      const date = dateInput.value;
+      const records = getRecordForDate(date);
+      if (!note){
+        if (records[id] && !records[id].status){
+          delete records[id];
+        } else if (records[id]){
+          delete records[id].note;
+        }
+      } else {
+        records[id] = records[id] || {};
+        records[id].note = note;
+        records[id].updatedAt = new Date().toISOString();
+      }
+      setRecordForDate(date, records);
+    }
+
+    function updateCounts(){
+      const date = dateInput.value;
+      const records = getRecordForDate(date);
+      let present=0, absent=0, late=0;
+      Object.values(records).forEach(r => {
+        if (!r || !r.status) return;
+        if (r.status==='present') present++;
+        if (r.status==='absent') absent++;
+        if (r.status==='late') late++;
+      });
+      counts.present.textContent = present;
+      counts.absent.textContent = absent;
+      counts.late.textContent = late;
+      counts.quickPresent.textContent = present;
+      counts.quickAbsent.textContent = absent;
+      counts.quickLate.textContent = late;
+    }
+
+    // Save all: ensure selects and notes are saved (they are already saved on change)
+    function saveAll(){
+      // For demo, we just confirm and store timestamp
+      const date = dateInput.value;
+      const records = getRecordForDate(date);
+      // add meta
+      const all = loadRecords();
+      all[date] = records;
+      all[date]._savedAt = new Date().toISOString();
+      saveRecords(all);
+      alert('Absensi tersimpan untuk ' + formatDateReadable(date));
+    }
+
+    // Export CSV for current date
+    function exportCSV(){
+      const date = dateInput.value;
+      const records = getRecordForDate(date);
+      const rows = [['NIS','Nama','Kelas','Status','Catatan']];
+      demoStudents.forEach(s => {
+        const r = records[s.id] || {};
+        rows.push([s.student_number, s.name, s.class, r.status || '', r.note || '']);
+      });
+      const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `absensi_${date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event wiring
+    function attachEvents(){
+      dateInput.addEventListener('change', ()=>{
+        displayDate.textContent = formatDateReadable(dateInput.value);
+        renderTable();
+        updateCounts();
+      });
+      searchInput.addEventListener('input', debounce(()=> renderTable(), 200));
+      filterClass.addEventListener('change', ()=> renderTable());
+
+      $('#saveAllBtn').addEventListener('click', saveAll);
+      $('#exportBtn').addEventListener('click', exportCSV);
+
+      // keyboard: press S to focus search
+      document.addEventListener('keydown', (e)=>{
+        if (e.key.toLowerCase() === 's' && !e.metaKey && !e.ctrlKey && !e.altKey){
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    }
+
+    // debounce
+    function debounce(fn, wait=150){
+      let t;
+      return (...args)=>{
+        clearTimeout(t);
+        t = setTimeout(()=> fn(...args), wait);
+      };
+    }
+
+    // Init demo: prefill some statuses for demo
+    function seedDemo(){
+      const date = dateInput.value;
+      let records = getRecordForDate(date);
+      if (Object.keys(records).length === 0){
+        records = {
+          1: {status:'present'},
+          2: {status:'present'},
+          3: {status:'late', note:'Terlambat 10 menit'},
+          4: {status:'absent'},
+          5: {status:'present'},
+        };
+        setRecordForDate(date, records);
+      }
+    }
+
+    // On load
+    init();
+    seedDemo();
+    renderTable();
+    updateCounts();
+  </script>
+</body>
+</html>
